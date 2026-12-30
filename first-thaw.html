@@ -5931,26 +5931,26 @@
         const breeze = 0.15 + 0.062 * sin(t * 1.32) + 0.027 * sin(t * 3.4);
         const strength = yr.rain * (0.91 + 0.09 * sin(t * 2.1));
         // One clock per drop covers the fall and the spray. Reseed only after landing.
-        for (let j = 0; j < w * 0.28; j++) {
+        for (let j = 0; j < w * 0.11; j++) {
           const depth = r(381 + j) ** 1.35,
-            speed = 205 + 260 * depth,
+            speed = 185 + 220 * depth,
             flight = 120 / speed,
-            period = flight + 0.16 + 0.11 * r(516 + j),
+            period = flight + 0.28 + 0.18 * r(516 + j),
             clock = t / period + r(731 + j),
             seed = j * 37 + Math.floor(clock) * 10007,
             age = mod(clock) * period - flight,
             x = X(seed),
             snow = yr.snow ? sceneState.snow?.cover[Math.round(x)] || 0 : 0,
             rim = Math.min(snow - 0.5, rimY(x) - 2.6 * puddleDepthAt(x)),
-            alpha = strength * (0.24 + 0.56 * depth) * (0.6 + 0.4 * r(seed + 1));
+            alpha = strength * (0.14 + 0.34 * depth) * (0.55 + 0.45 * r(seed + 1));
           if (age < 0) {
             // Wind carries fine distant rain farther sideways than heavy drops.
             const dy = -age * speed,
               lean = breeze * (1.24 - depth * 0.43) + 0.04 * (r(seed + 2) - 0.5),
               head = x + dy * lean,
               y = rim - dy,
-              len = speed * (0.021 + 0.021 * r(seed + 3)),
-              width = 0.42 + 0.52 * depth;
+              len = speed * (0.018 + 0.018 * r(seed + 3)),
+              width = 0.32 + 0.36 * depth;
             const streak = c.createLinearGradient(0, y - len, 0, y);
             streak.addColorStop(0, light + '00');
             streak.addColorStop(0.68, light + '8a');
@@ -5986,7 +5986,7 @@
         c.save();
         clip();
         // Surface tension holds small beads in place; larger ones slip in short runs.
-        for (let i = 0; i < 13; i++) {
+        for (let i = 0; i < 7; i++) {
           const clock = t / (3.6 + r(i + 630) * 4.8) + r(i + 821),
             f = mod(clock),
             seed = Math.floor(clock) * 97 + i * 11,
@@ -6487,30 +6487,15 @@
           glow(0, 0, w * 0.51, dark ? '#ffbc62' : '#ffca70', yr.sunlight * (dark ? 0.14 : 0.24));
           c.restore();
         }
-        layer(drawSpring, yr.green, yr.bleach ? `sepia(${0.65 * yr.bleach})` : '');
-        layer(drawBeach, ease(0, 0.29, yr.sand));
-        if (yr.mist > 0.001) layer(condensation, yr.mist);
-        layer(
-          drawSolstice,
-          ease(0, 0.75, yr.sea),
-          yr.amber
-            ? `brightness(${1 - 0.19 * yr.amber}) sepia(${yr.amber * 0.95}) saturate(${1 + 1.05 * yr.amber}) hue-rotate(${-3 * yr.amber}deg)`
-            : '',
-        );
-        if (datePos > 165 && datePos < 195) {
-          const {parasol, deckChair, shadeSunk, chairSunk} = sceneState.dunes;
-          if (shadeSunk < 1) parasol();
-          if (chairSunk < 1) deckChair();
-        }
-        if (yr.ball > 0.001) drawBeachBall();
-        if (yr.pools) autumnPools();
-        layer(drawFall, ease(0, 0.23, yr.leaves));
-        layer(drawWinter, Math.max(yr.ice, yr.flakes, ease(0, 0.38, yr.snow)));
-        if (yr.puddle > 0.001) drawThawPuddles();
-        if (yr.sprouts) firstShoots();
-        if (sceneState.meadow?.petals.length) loosePetals();
-        if (yr.rain > 0.001) springRain();
-        if (yr.sleet > 0.001) autumnSleet();
+        yr.snow = 0;
+        yr.ice = 0;
+        yr.flakes = 0;
+        yr.green = 0;
+        yr.sprouts = 0;
+        yr.puddle = 0.72;
+        yr.rain = 0.68;
+        drawThawPuddles();
+        springRain();
         c.restore();
       }
 
